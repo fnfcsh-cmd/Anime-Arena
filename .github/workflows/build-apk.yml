@@ -65,8 +65,9 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Apply custom ANIME ARENA app icon
+      - name: Set landscape orientation & custom icon
         run: |
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           cp -r android_icons/mipmap-* android/app/src/main/res/
 
