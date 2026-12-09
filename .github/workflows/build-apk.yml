@@ -1,12 +1,43 @@
-name: Build Android APK
+name: Deploy Web & Build APK
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
-  build:
+  deploy-pages:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack latest project zip
+        run: |
+          ZIP_FILE=$(ls -1 anime_arena_apk_project*.zip | sort -V | tail -n 1)
+          unzip -o "$ZIP_FILE"
+          cp -r anime_arena_app/* .
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact for Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'www'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  build-apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,9 +53,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Unpack project zip
+      - name: Unpack latest project zip
         run: |
-          unzip -o anime_arena_apk_project_v2.zip
+          ZIP_FILE=$(ls -1 anime_arena_apk_project*.zip | sort -V | tail -n 1)
+          unzip -o "$ZIP_FILE"
           cp -r anime_arena_app/* .
 
       - name: Install dependencies & sync Capacitor
@@ -32,6 +64,11 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
+
+      - name: Apply custom ANIME ARENA app icon
+        run: |
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          cp -r android_icons/mipmap-* android/app/src/main/res/
 
       - name: Build Debug APK
         run: |
@@ -44,4 +81,3 @@ jobs:
         with:
           name: ANIME-ARENA-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          
