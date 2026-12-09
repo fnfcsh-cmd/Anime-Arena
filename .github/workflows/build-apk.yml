@@ -65,9 +65,10 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Set landscape orientation & custom icon
+      - name: Enable Fullscreen, Free Orientation & App Icon
         run: |
-          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="fullSensor"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<\/style>/<item name="android:windowFullscreen">true<\/item><\/style>/' android/app/src/main/res/values/styles.xml
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           cp -r android_icons/mipmap-* android/app/src/main/res/
 
